@@ -1,0 +1,125 @@
+﻿@model List<PLZ.Models.Actividades>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLZ - Gestión de Actividades</title>
+    <link rel="stylesheet" href="~/css/Index.css" />
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>🏃‍♂️</span>
+            <span>PLZ - Actividades</span>
+        </div>
+        <div class="user-info">
+            <span>👤 @ViewBag.UsuarioNombre</span>
+            <a href="/Home/Index" class="btn-link">🏠 Inicio</a>
+            <a href="/Auth/Logout" class="btn-link">Cerrar Sesión</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📋 Gestión de Actividades</h1>
+            <a href="/Actividades/Crear" class="btn-primary">+ Nueva Actividad</a>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="activities-table">
+            @if (ViewBag.Actividades != null && ViewBag.Actividades.Count > 0)
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Actividad</th>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Duración</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var actividad in ViewBag.Actividades)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@actividad.ActividadNombre</strong>
+                                </td>
+                                <td>
+                                    <span class="badge badge-primary">@actividad.TipoNombre</span>
+                                </td>
+                                <td>@actividad.FechaActividad.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge badge-success">@actividad.DuracionMin min</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="/Actividades/Editar/@actividad.ActividadesId" class="btn-sm btn-edit">✏️ Editar</a>
+                                        <button class="btn-sm btn-delete" onclick="eliminarActividad(@actividad.ActividadesId)">🗑️ Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <h3>No hay actividades registradas</h3>
+                    <p>Comienza creando tu primera actividad deportiva</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script>
+        function showAlert(message, type) {
+            const alertHtml = `
+                <div class="alert alert-${type} show">
+                    ${message}
+                </div>
+            `;
+            document.getElementById('alertContainer').innerHTML = alertHtml;
+
+            setTimeout(() => {
+                document.querySelector('.alert').classList.remove('show');
+            }, 3000);
+        }
+
+        async function eliminarActividad(id) {
+            if (!confirm('¿Estás seguro de eliminar esta actividad?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/Actividades/Eliminar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `id=${id}`
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('Error al eliminar la actividad', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

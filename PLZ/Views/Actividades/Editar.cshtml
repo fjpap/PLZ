@@ -1,0 +1,137 @@
+﻿@model PLZ.Models.Actividades
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLZ - Editar Actividad</title>
+    <link rel="stylesheet" href="~/css/Editar.css" />
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>🏃‍♂️</span>
+            <span>PLZ - Editar Actividad</span>
+        </div>
+        <div class="user-info">
+            <span>👤 @ViewBag.UsuarioNombre</span>
+            <a href="/Actividades/Index" class="btn-link">← Volver</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <h1>✏️ Editar Actividad</h1>
+            <p class="subtitle">Actualiza los datos de tu actividad</p>
+
+            <div id="alertContainer"></div>
+
+            <form id="formEditar" onsubmit="return editarActividad(event)">
+                <input type="hidden" name="actividadesId" value="@Model.ActividadesId">
+
+                <div class="form-group">
+                    <label for="nombreActividad">Actividad</label>
+                    <select name="nombreActividad" id="nombreActividad">
+                        @foreach (var act in ViewBag.ActividadesCatalogo)
+                        {
+                            if (act.ActividadId == Model.NombreActividad)
+                            {
+                                <option value="@act.ActividadId" selected>@act.Descripcion</option>
+                            }
+                            else
+                            {
+                                <option value="@act.ActividadId">@act.Descripcion</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoActividad">Tipo de Actividad</label>
+                    <select id="tipoActividad" name="tipoActividad" required>
+                        @foreach (var tipo in ViewBag.TiposActividad)
+                        {
+                            if (tipo.TipoId == Model.TipoActividad)
+                            {
+                                <option value="@tipo.TipoId" selected>@tipo.Descripcion</option>
+                            }
+                            else
+                            {
+                                <option value="@tipo.TipoId">@tipo.Descripcion</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fechaActividad">Fecha y Hora</label>
+                        <input type="datetime-local" id="fechaActividad" name="fechaActividad"
+                               value="@Model.FechaActividad.ToString("yyyy-MM-ddTHH:mm")" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duracionMin">Duración (minutos)</label>
+                        <input type="number" id="duracionMin" name="duracionMin"
+                               value="@Model.DuracionMin" min="1" max="1440" required>
+                        <div class="helper-text">Entre 1 y 1440 minutos</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">💾 Guardar Cambios</button>
+                <a href="/Actividades/Index" class="btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showAlert(message, type) {
+            const alertHtml = `
+                <div class="alert alert-${type} show">
+                    ${message}
+                </div>
+            `;
+            document.getElementById('alertContainer').innerHTML = alertHtml;
+        }
+
+        async function editarActividad(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const data = {
+                actividadesId: formData.get('actividadesId'),
+                nombreActividad: formData.get('nombreActividad'),
+                tipoActividad: formData.get('tipoActividad'),
+                fechaActividad: formData.get('fechaActividad'),
+                duracionMin: formData.get('duracionMin')
+            };
+
+            try {
+                const response = await fetch('/Actividades/EditarActividad', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/Actividades/Index';
+                    }, 1500);
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('Error al actualizar la actividad', 'danger');
+            }
+
+            return false;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+﻿@model List<PLZ.Models.Recordatorio>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLZ - Recordatorios</title>
+    <link rel="stylesheet" href="~/css/Recordatorios.css" />
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>🔔</span>
+            <span>PLZ - Recordatorios</span>
+        </div>
+        <div class="user-info">
+            <span>👤 @ViewBag.UsuarioNombre</span>
+            <a href="/Home/Index" class="btn-link">🏠 Inicio</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🔔 Gestión de Recordatorios</h1>
+            <button class="btn-primary" onclick="mostrarModal()">+ Nuevo Recordatorio</button>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="info-box">
+            <h3>💡 ¿Cómo funcionan los recordatorios?</h3>
+            <p>Configura notificaciones por correo electrónico para recordarte tus sesiones de ejercicio. Puedes crear recordatorios diarios, semanales o personalizados según tu rutina.</p>
+        </div>
+
+        <div class="recordatorios-grid">
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var rec in Model)
+                {
+                    <div class="recordatorio-card @(rec.Activo ? "activo" : "inactivo")">
+                        <div class="recordatorio-header">
+                            <span class="tipo-badge">@rec.TipoRecordatorio</span>
+                            <div class="recordatorio-actions">
+                                <label class="switch">
+                                    <input type="checkbox" @(rec.Activo ? "checked" : "") onchange="cambiarEstado(@rec.RecordatorioId)">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="recordatorio-body">
+                            <div class="hora">
+                                <span class="icon">⏰</span>
+                                <span>@rec.HoraEnvio.ToString(@"hh\:mm")</span>
+                            </div>
+                            <div class="dias">
+                                <span class="icon">📅</span>
+                                <span>@ObtenerDiasSemana(rec.DiasSemana)</span>
+                            </div>
+                            <div class="mensaje">
+                                <p>@rec.Mensaje</p>
+                            </div>
+                        </div>
+                        <div class="recordatorio-footer">
+                            <button class="btn-sm btn-test" onclick="enviarPrueba(@rec.RecordatorioId)">
+                                📧 Enviar Prueba
+                            </button>
+                            <button class="btn-sm btn-delete" onclick="eliminarRecordatorio(@rec.RecordatorioId)">
+                                🗑️ Eliminar
+                            </button>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <h3>No hay recordatorios configurados</h3>
+                    <p>Crea tu primer recordatorio para no olvidar tus sesiones de ejercicio</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Modal Crear Recordatorio -->
+    <div id="modalRecordatorio" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2>📝 Nuevo Recordatorio</h2>
+            <form id="formRecordatorio" onsubmit="return crearRecordatorio(event)">
+                <div class="form-group">
+                    <label>Tipo de Recordatorio</label>
+                    <select name="tipoRecordatorio" id="tipoRecordatorio" required onchange="actualizarDias()">
+                        <option value="Diario">Diario</option>
+                        <option value="Semanal">Semanal</option>
+                        <option value="Personalizado">Personalizado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Hora de Envío</label>
+                    <input type="time" name="horaEnvio" required>
+                </div>
+
+                <div class="form-group" id="diasGroup">
+                    <label>Días de la Semana</label>
+                    <div class="dias-checkbox">
+                        <label><input type="checkbox" value="1" class="dia-check"> Lunes</label>
+                        <label><input type="checkbox" value="2" class="dia-check"> Martes</label>
+                        <label><input type="checkbox" value="3" class="dia-check"> Miércoles</label>
+                        <label><input type="checkbox" value="4" class="dia-check"> Jueves</label>
+                        <label><input type="checkbox" value="5" class="dia-check"> Viernes</label>
+                        <label><input type="checkbox" value="6" class="dia-check"> Sábado</label>
+                        <label><input type="checkbox" value="7" class="dia-check"> Domingo</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mensaje</label>
+                    <textarea name="mensaje" rows="3" placeholder="¡Es hora de hacer ejercicio! 💪" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">Guardar Recordatorio</button>
+            </form>
+        </div>
+    </div>
+
+    @functions {
+        string ObtenerDiasSemana(string? dias)
+        {
+            if (string.IsNullOrEmpty(dias)) return "Ninguno";
+
+            var nombresDias = new Dictionary<string, string> {
+    {"1", "Lun"}, {"2", "Mar"}, {"3", "Mié"}, {"4", "Jue"},
+    {"5", "Vie"}, {"6", "Sáb"}, {"7", "Dom"}
+    };
+
+            var diasArray = dias.Split(',');
+            return string.Join(", ", diasArray.Select(d => nombresDias.ContainsKey(d) ? nombresDias[d] : d));
+        }
+    }
+
+    <script src="~/js/recordatorios.js"></script>
+</body>
+</html>

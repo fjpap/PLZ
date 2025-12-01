@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLZ - Panel Principal</title>
+    <link rel="stylesheet" href="~/css/Home.css" />
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>🏃‍♂️</span>
+            <span>PLZ - Ponte las Zapatillas</span>
+        </div>
+        <div class="user-info">
+            <span class="user-name">👤 @ViewBag.UsuarioNombre</span>
+            <a href="/Auth/Logout" class="logout-btn">Cerrar Sesión</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>¡Bienvenido a PLZ! 🎉</h1>
+            <p>Tu asistente inteligente para organizar y optimizar el tiempo en actividades deportivas recreativas. Comienza a gestionar tus rutinas de ejercicio de manera eficiente.</p>
+            <ul class="feature-list">
+                <li>✅ Organiza tus actividades deportivas</li>
+                <li>✅ Recibe recordatorios personalizados</li>
+                <li>✅ Visualiza tu progreso en tiempo real</li>
+                <li>✅ Mantén una vida activa y saludable</li>
+            </ul>
+        </div>
+
+        <div class="cards-grid">
+            <a href="/Actividades/Index" class="card">
+                <div class="card-icon">📅</div>
+                <h3>Planifica Actividades</h3>
+                <p>Organiza tus rutinas deportivas semanales y optimiza tu tiempo libre para mantener una vida activa.</p>
+            </a>
+
+            <a href="/Recordatorios/Index" class="card">
+                <div class="card-icon">🔔</div>
+                <h3>Recordatorios</h3>
+                <p>Recibe notificaciones oportunas para no olvidar tus sesiones de ejercicio programadas.</p>
+            </a>
+
+            <a href="/Metas/Index" class="card">
+                <div class="card-icon">📊</div>
+                <h3>Seguimiento</h3>
+                <p>Visualiza tu progreso con estadísticas detalladas y alcanza tus objetivos fitness.</p>
+            </a>
+        </div>
+
+        <div class="stats-section">
+            <h2>Estadísticas Rápidas</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">@ViewBag.Estadisticas.TotalActividades</div>
+                    <div class="stat-label">Actividades Registradas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">@ViewBag.Estadisticas.TotalHoras.ToString("F1")</div>
+                    <div class="stat-label">Horas de Ejercicio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">@ViewBag.Estadisticas.MetasCompletadas</div>
+                    <div class="stat-label">Objetivos Cumplidos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+
+            // Animar estadísticas
+            animateStats();
+        });
+
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach((stat, index) => {
+                const target = parseFloat(stat.textContent);
+                stat.textContent = '0';
+
+                setTimeout(() => {
+                    let current = 0;
+                    const increment = target / 30;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            stat.textContent = target;
+                            clearInterval(timer);
+                        } else {
+                            stat.textContent = Math.floor(current);
+                        }
+                    }, 30);
+                }, index * 200);
+            });
+        }
+    </script>
+</body>
+</html>

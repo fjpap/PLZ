@@ -1,0 +1,156 @@
+﻿@model List<PLZ.Models.Meta>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLZ - Metas y Seguimiento</title>
+    <link rel="stylesheet" href="~/css/Metas.css" />
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>🎯</span>
+            <span>PLZ - Metas y Seguimiento</span>
+        </div>
+        <div class="user-info">
+            <span>👤 @ViewBag.UsuarioNombre</span>
+            <a href="/Home/Index" class="btn-link">🏠 Inicio</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🎯 Mis Metas Deportivas</h1>
+            <button class="btn-primary" onclick="mostrarModal()">+ Nueva Meta</button>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="metas-grid">
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var meta in Model)
+                {
+                    <div class="meta-card @(meta.Completada ? "completada" : "")">
+                        <div class="meta-header">
+                            <h3>@meta.Titulo</h3>
+                            @if (meta.Completada)
+                            {
+                                <span class="badge badge-success">✅ Completada</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning">🎯 En progreso</span>
+                            }
+                        </div>
+                        <div class="meta-body">
+                            <p>@meta.Descripcion</p>
+
+                            <div class="progress-info">
+                                <span class="progress-label">
+                                    @meta.ValorActual / @meta.MetaValor
+                                    @ObtenerUnidad(meta.TipoMeta)
+                                </span>
+                                <span class="progress-percentage">@meta.Porcentaje.ToString("F0")%</span>
+                            </div>
+
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: @(Math.Min(meta.Porcentaje, 100))%"></div>
+                            </div>
+
+                            <div class="meta-dates">
+                                <div>
+                                    <span class="icon">📅</span>
+                                    <small>Inicio: @meta.FechaInicio.ToString("dd/MM/yyyy")</small>
+                                </div>
+                                <div>
+                                    <span class="icon">🏁</span>
+                                    <small>Fin: @meta.FechaFin.ToString("dd/MM/yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="meta-footer">
+                            <button class="btn-sm btn-delete" onclick="eliminarMeta(@meta.MetaId)">
+                                🗑️ Eliminar
+                            </button>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">🎯</div>
+                    <h3>No tienes metas creadas</h3>
+                    <p>Establece objetivos claros para mantener tu motivación y seguir progresando</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Modal Crear Meta -->
+    <div id="modalMeta" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2>🎯 Nueva Meta</h2>
+            <form id="formMeta" onsubmit="return crearMeta(event)">
+                <div class="form-group">
+                    <label>Título de la Meta</label>
+                    <input type="text" name="titulo" placeholder="Ej: Correr 50km este mes" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="2" placeholder="Describe tu meta..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo de Meta</label>
+                        <select name="tipoMeta" required>
+                            <option value="ACTIVIDADES">Cantidad de Actividades</option>
+                            <option value="HORAS">Horas de Ejercicio</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Valor Objetivo</label>
+                        <input type="number" name="metaValor" min="1" placeholder="10" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha Inicio</label>
+                        <input type="date" name="fechaInicio" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Fecha Fin</label>
+                        <input type="date" name="fechaFin" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Crear Meta</button>
+            </form>
+        </div>
+    </div>
+
+    @functions {
+        string ObtenerUnidad(string? tipo)
+        {
+            return tipo switch
+            {
+                "ACTIVIDADES" => "actividades",
+                "HORAS" => "horas",
+                "DIAS" => "días",
+                _ => ""
+            };
+        }
+    }
+
+    <script src="~/js/metas.js"></script>
+</body>
+</html>
